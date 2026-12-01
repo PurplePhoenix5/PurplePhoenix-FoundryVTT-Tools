@@ -67,6 +67,13 @@ Quality-of-life wall editing tools for GMs (each sub-feature can be toggled and 
 - **Snap to Closest Wall Endpoint**: Automatically snaps wall endpoints to the nearest existing wall vertex when drawing or dragging walls (with a crisp visual target ring, configurable zoom-independent snap radius `5–50 px`, optional snapping while holding `Shift`, and `Alt` to temporarily bypass).
 - **Drag Connected Points Together**: Smoothly drags all wall endpoints meeting at the same corner/joint together with native live preview clones, atomic single-step `Ctrl+Z` undo, automatic zero-length cleanup, and configurable connection tolerance (`0–10 px`).
 
+### 12. Easy-Token Follow
+Accessible directly via a link button in the left **Token Controls** toolbar for both **Players** and **GMs**:
+- **3 Link Modes**: **Follow** (trails behind leader along their walked path and automatically breaks if manually moved too far away), **Mount** (keeps rider centered on mount with bidirectional movement), and **Fixed Formation** (preserves relative offsets with bidirectional movement).
+- **Small Tokens in Front**: Automatically sorts smaller linked tokens visually and clickably in front of larger tokens (e.g. rider in front of mount, familiar in front of hero).
+- **Bidirectional Shared Control**: In *Mount* and *Fixed* modes, owning at least one token in the group lets players move all linked tokens together seamlessly via active-GM socket relay.
+- **Combat Auto-Stop & GM Overview**: Automatically unlinks (or optionally pauses) linked tokens when Combat starts, and includes a dedicated **GM Overview** tab to inspect, adjust, pause, ping, or unlink every linked token on the scene.
+
 ---
 
 ## Compendium: PurplePhoenix Macros

@@ -10,4 +10,5 @@ import './features/status-effects.js';
 import './features/pause-border.js';
 import './features/readable-dice.js';
 import './features/easy-wall.js';
+import './features/easy-follow.js';
 import './settings-ui.js';

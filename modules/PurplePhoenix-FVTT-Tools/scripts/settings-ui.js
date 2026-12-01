@@ -120,6 +120,24 @@ const FEATURE_GROUPS = [
       'easyWallDragTogether',
       'easyWallDragTogetherTolerance'
     ]
+  },
+  {
+    id: 'easy-follow',
+    icon: 'fa-solid fa-link',
+    titleKey: 'SETTINGSUI.GroupEasyFollowTitle',
+    descKey: 'SETTINGSUI.GroupEasyFollowDesc',
+    enableKey: 'enableEasyFollow',
+    restricted: false,
+    keys: [
+      'enableEasyFollow',
+      'easyFollowAllowPlayers',
+      'easyFollowCombatBehavior',
+      'easyFollowKeepMountInCombat',
+      'easyFollowDefaultDistance',
+      'easyFollowBreakDistance',
+      'easyFollowSmallOnTop',
+      'easyFollowShowLines'
+    ]
   }
 ];
 
