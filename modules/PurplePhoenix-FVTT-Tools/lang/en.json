@@ -223,9 +223,32 @@
   "SETTINGSUI.GroupShowRangesDesc": "Draws crisp 5 / 10 / 30 / 60 ft distance rings directly on tokens via the Show Ranges macro — privately for you by default or shared with everyone.",
   "SETTINGSUI.GroupReadableDiceTitle": "Readable Discarded Dice",
   "SETTINGSUI.GroupReadableDiceDesc": "Keeps discarded and rerolled dice in expanded Advantage/Disadvantage chat roll tooltips clearly legible instead of overly faded.",
+  "SETTINGSUI.GroupEasyWallTitle": "Easy Wall",
+  "SETTINGSUI.GroupEasyWallDesc": "Quality-of-life wall editing tools: one-click scene border walls in the Wall Tools toolbar, automatic snapping to nearby wall endpoints, and smooth joint dragging of connected wall points.",
 
   "READABLEDICE.Enable": "[Readable Discarded Dice] Enable Feature",
   "READABLEDICE.EnableHint": "Ensures discarded and rerolled dice numbers remain crisp and readable against the grey die icons in roll tooltips (especially in Dark Mode).",
   "READABLEDICE.Opacity": "[Readable Discarded Dice] Discarded Dice Visibility (%)",
-  "READABLEDICE.OpacityHint": "Controls how prominent discarded/rerolled dice appear compared to the kept die (40% = strongly dimmed, 70% = balanced default, 100% = full opacity)."
+  "READABLEDICE.OpacityHint": "Controls how prominent discarded/rerolled dice appear compared to the kept die (40% = strongly dimmed, 70% = balanced default, 100% = full opacity).",
+
+  "EASYWALL.Enable": "[Easy Wall] Enable Feature",
+  "EASYWALL.EnableHint": "Master toggle for all Easy Wall features (Scene Border Button, Endpoint Snap, and Drag Connected Points Together).",
+  "EASYWALL.BorderButton": "[Easy Wall] Scene Border Button in Wall Tools",
+  "EASYWALL.BorderButtonHint": "Adds an Easy Wall button to the Wall Tools toolbar to place normal walls around the scene border with a single click.",
+  "EASYWALL.SnapEndpoint": "[Easy Wall] Snap to Closest Wall Endpoint",
+  "EASYWALL.SnapEndpointHint": "Automatically snaps wall endpoints to the nearest existing wall endpoint when drawing or dragging walls (hold Alt while dragging to temporarily bypass snapping).",
+  "EASYWALL.SnapDistance": "[Easy Wall] Endpoint Snap Distance (px)",
+  "EASYWALL.SnapDistanceHint": "Snap radius in screen pixels (zoom-independent: zooming in gives finer precision, zooming out keeps snapping comfortable; default: 15 px).",
+  "EASYWALL.SnapWithShift": "[Easy Wall] Keep Endpoint Snap While Holding Shift",
+  "EASYWALL.SnapWithShiftHint": "When enabled, holding Shift disables grid snapping while still snapping to nearby wall endpoints (ideal for tracing off-grid maps). Disable if Shift should turn off both.",
+  "EASYWALL.DragTogether": "[Easy Wall] Drag Connected Points Together",
+  "EASYWALL.DragTogetherHint": "When dragging a wall endpoint, smoothly moves all other wall endpoints sharing the same corner/joint together with live previews and single-step Ctrl+Z undo.",
+  "EASYWALL.DragTolerance": "[Easy Wall] Connected Point Tolerance (px)",
+  "EASYWALL.DragToleranceHint": "Maximum distance in canvas pixels between endpoints to treat them as connected when dragging (0 = exact overlap only, 1 = default to catch 1 px rounding offsets).",
+  "EASYWALL.ButtonTitle": "Easy Wall: Place Walls Around Scene",
+  "EASYWALL.PlacedOne": "Easy Wall: Placed {count} wall around the scene border.",
+  "EASYWALL.PlacedMany": "Easy Wall: Placed {count} walls around the scene border.",
+  "EASYWALL.AlreadyWalledInfo": "Easy Wall: Border walls already exist around this scene.",
+  "EASYWALL.DisabledWarn": "Easy Wall is currently disabled in your PurplePhoenix FVTT Tools settings.",
+  "EASYWALL.CreateError": "Easy Wall: Could not place border walls on this scene."
 }

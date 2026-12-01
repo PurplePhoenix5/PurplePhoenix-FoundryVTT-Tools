@@ -61,6 +61,12 @@ Surrounds the screen with a glowing purple (`#a855f7`, customizable) border aura
 ### 10. Readable Discarded Dice
 Improves the contrast and legibility of discarded and rerolled dice in expanded Advantage/Disadvantage chat roll tooltips (especially in Dark Mode), with adjustable opacity (`40%`–`100%`, default `70%`) per player.
 
+### 11. Easy Wall
+Quality-of-life wall editing tools for GMs (each sub-feature can be toggled and customized individually in the Settings Center, fully compatible with **Wayfinder Wall Control** and **libWrapper**):
+- **Scene Border Button in Wall Tools**: One-click button in the Wall Tools toolbar that places 4 normal walls along the scene border (`sceneRect`) on the currently viewed level, automatically skipping any already-walled edges and undoable in a single `Ctrl+Z`.
+- **Snap to Closest Wall Endpoint**: Automatically snaps wall endpoints to the nearest existing wall vertex when drawing or dragging walls (with a crisp visual target ring, configurable zoom-independent snap radius `5–50 px`, optional snapping while holding `Shift`, and `Alt` to temporarily bypass).
+- **Drag Connected Points Together**: Smoothly drags all wall endpoints meeting at the same corner/joint together with native live preview clones, atomic single-step `Ctrl+Z` undo, automatic zero-length cleanup, and configurable connection tolerance (`0–10 px`).
+
 ---
 
 ## Compendium: PurplePhoenix Macros
@@ -85,6 +91,19 @@ Copy the `modules/PurplePhoenix-FVTT-Tools` folder into your Foundry VTT `Data/m
 ```text
 https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Tools/releases/latest/download/module.json
 ```
+
+---
+
+## Development & Packaging
+
+- Rebuild the LevelDB macro compendium pack:
+  ```bash
+  node tools/build-packs.mjs
+  ```
+- Package a release archive (`dist/PurplePhoenix-FVTT-Tools.zip` and `dist/module.json`):
+  ```bash
+  node tools/package-release.mjs
+  ```
 
 ---
 

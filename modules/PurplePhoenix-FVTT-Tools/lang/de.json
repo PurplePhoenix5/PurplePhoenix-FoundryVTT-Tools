@@ -223,9 +223,32 @@
   "SETTINGSUI.GroupShowRangesDesc": "Zeichnet 5 / 10 / 30 / 60 ft Entfernungsringe direkt an Tokens über das Show-Ranges-Makro — standardmäßig privat oder für alle sichtbar.",
   "SETTINGSUI.GroupReadableDiceTitle": "Readable Discarded Dice",
   "SETTINGSUI.GroupReadableDiceDesc": "Sorgt dafür, dass verworfene und neu geworfene Würfel in aufgeklappten Vor-/Nachteil-Würfeldetails deutlich lesbar bleiben statt kaum sichtbar ausgegraut zu sein.",
+  "SETTINGSUI.GroupEasyWallTitle": "Easy Wall",
+  "SETTINGSUI.GroupEasyWallDesc": "Komfort-Werkzeuge für Wände: Szenenrand-Button direkt in den Wall Tools, automatisches Einrasten an nahen Wand-Endpunkten und flüssiges gemeinsames Verschieben verbundener Wandpunkte.",
 
   "READABLEDICE.Enable": "[Readable Discarded Dice] Feature aktivieren",
   "READABLEDICE.EnableHint": "Stellt sicher, dass die Ziffern verworfener Würfel (z. B. bei Vorteil/Nachteil) im Würfel-Tooltip auf dem grauen Würfelsymbol klar lesbar bleiben (besonders im Dark Mode).",
   "READABLEDICE.Opacity": "[Readable Discarded Dice] Sichtbarkeit verworfener Würfel (%)",
-  "READABLEDICE.OpacityHint": "Legt fest, wie deutlich verworfene bzw. neu geworfene Würfel im Vergleich zum gewerteten Würfel dargestellt werden (40 % = stark abgeschwächt, 70 % = Standard, 100 % = volle Deckkraft)."
+  "READABLEDICE.OpacityHint": "Legt fest, wie deutlich verworfene bzw. neu geworfene Würfel im Vergleich zum gewerteten Würfel dargestellt werden (40 % = stark abgeschwächt, 70 % = Standard, 100 % = volle Deckkraft).",
+
+  "EASYWALL.Enable": "[Easy Wall] Feature aktivieren",
+  "EASYWALL.EnableHint": "Hauptschalter für alle Easy-Wall-Funktionen (Szenenrand-Button, Endpunkt-Einrasten und gemeinsames Verschieben verbundener Punkte).",
+  "EASYWALL.BorderButton": "[Easy Wall] Szenenrand-Button in den Wall Tools",
+  "EASYWALL.BorderButtonHint": "Fügt der Wand-Werkzeugleiste einen Button hinzu, um mit einem Klick normale Wände rund um den Szenenrand zu platzieren.",
+  "EASYWALL.SnapEndpoint": "[Easy Wall] An nächstem Wand-Endpunkt einrasten",
+  "EASYWALL.SnapEndpointHint": "Rastet Wand-Endpunkte beim Zeichnen und Verschieben automatisch am nächstgelegenen vorhandenen Wand-Endpunkt ein (Alt gedrückt halten pausiert das Einrasten vorübergehend).",
+  "EASYWALL.SnapDistance": "[Easy Wall] Einrast-Reichweite (px)",
+  "EASYWALL.SnapDistanceHint": "Einrast-Radius in Bildschirmpixeln (zoom-unabhängig: Hineinzoomen erlaubt feinere Platzierung, Herauszoomen bleibt angenehm magnetisch; Standard: 15 px).",
+  "EASYWALL.SnapWithShift": "[Easy Wall] Endpunkt-Einrasten auch mit gedrückter Shift-Taste",
+  "EASYWALL.SnapWithShiftHint": "Wenn aktiv, schaltet Shift nur das Raster-Einrasten ab, während das Einrasten an Wand-Endpunkten aktiv bleibt (ideal für Karten abseits des Rasters). Deaktivieren, wenn Shift beides abschalten soll.",
+  "EASYWALL.DragTogether": "[Easy Wall] Zusammenliegende Punkte gemeinsam verschieben",
+  "EASYWALL.DragTogetherHint": "Verschiebt beim Ziehen eines Wand-Endpunkts automatisch alle anderen an derselben Ecke anliegenden Wand-Endpunkte flüssig mit Live-Vorschau und gemeinsamem Strg+Z-Rückgängig.",
+  "EASYWALL.DragTolerance": "[Easy Wall] Verbindungstoleranz (px)",
+  "EASYWALL.DragToleranceHint": "Maximaler Abstand in Canvas-Pixeln zwischen Endpunkten, damit sie als verbunden gelten (0 = nur exakt identische Punkte, 1 = Standard zum Auffangen von 1-px-Rundungen).",
+  "EASYWALL.ButtonTitle": "Easy Wall: Wände rund um die Szene platzieren",
+  "EASYWALL.PlacedOne": "Easy Wall: {count} Wand am Szenenrand platziert.",
+  "EASYWALL.PlacedMany": "Easy Wall: {count} Wände rund um die Szene platziert.",
+  "EASYWALL.AlreadyWalledInfo": "Easy Wall: Rund um diese Szene existieren bereits Randwände.",
+  "EASYWALL.DisabledWarn": "Easy Wall ist in den Einstellungen von PurplePhoenix FVTT Tools deaktiviert.",
+  "EASYWALL.CreateError": "Easy Wall: Randwände konnten auf dieser Szene nicht platziert werden."
 }

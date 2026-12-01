@@ -9,4 +9,5 @@ import './features/effects-manager.js';
 import './features/status-effects.js';
 import './features/pause-border.js';
 import './features/readable-dice.js';
+import './features/easy-wall.js';
 import './settings-ui.js';

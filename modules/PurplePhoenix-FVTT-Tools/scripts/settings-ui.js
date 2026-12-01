@@ -103,6 +103,23 @@ const FEATURE_GROUPS = [
     enableKey: 'enableReadableDice',
     restricted: false,
     keys: ['enableReadableDice', 'readableDiceOpacity']
+  },
+  {
+    id: 'easy-wall',
+    icon: 'fa-solid fa-border-outer',
+    titleKey: 'SETTINGSUI.GroupEasyWallTitle',
+    descKey: 'SETTINGSUI.GroupEasyWallDesc',
+    enableKey: 'enableEasyWall',
+    restricted: true,
+    keys: [
+      'enableEasyWall',
+      'easyWallBorderButton',
+      'easyWallSnapEndpoint',
+      'easyWallSnapDistance',
+      'easyWallSnapWithShift',
+      'easyWallDragTogether',
+      'easyWallDragTogetherTolerance'
+    ]
   }
 ];
 
