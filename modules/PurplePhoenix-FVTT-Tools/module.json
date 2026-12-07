@@ -1,9 +1,9 @@
 {
   "id": "PurplePhoenix-FVTT-Tools",
   "title": "PurplePhoenix FVTT Tools",
-  "description": "A collection of quality-of-life tools and utility macros for Foundry VTT v14 (D&D 5e): HP & AC in Bar, Better Measure (zoom-independent ruler), Easy Send (player-to-player item & currency transfer), Simple Light Sources (customizable Token HUD light picker), Easy Flip Token, Easy Wall (one-click scene border walls, endpoint auto-snap, and smooth joint dragging), Easy-Token Follow (familiars, summons & mounts with GM overview), Show Ranges, Active Effects Manager, Expanded Status Effects HUD, Pause Border, Readable Discarded Dice, and a utility Macro Compendium.",
+  "description": "A collection of quality-of-life tools and utility macros for Foundry VTT v14 (D&D 5e): HP & AC in Bar, Better Measure (zoom-independent ruler), Easy Send (player-to-player item & currency transfer), Simple Light Sources (customizable Token HUD light picker), Easy Flip Token, Easy Wall (movable bottom-left walling dock, tidied left Wall toolbar, auto-chaining Draw Walls, curves/shapes, live Door/Window carving, clickable Retype & Paint Wall Types, endpoint auto-snap, joint dragging, and Wall Review), Easy-Token Follow (familiars, summons & mounts with GM overview), Sidebar Sort (per-user left toolbar sorting & hiding), Show Ranges, Active Effects Manager, Expanded Status Effects HUD, Pause Border, Readable Discarded Dice, and a utility Macro Compendium.",
   "authors": [{ "name": "PurplePhoenix" }],
-  "version": "2.2.0",
+  "version": "2.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.370",

@@ -62,10 +62,12 @@ Surrounds the screen with a glowing purple (`#a855f7`, customizable) border aura
 Improves the contrast and legibility of discarded and rerolled dice in expanded Advantage/Disadvantage chat roll tooltips (especially in Dark Mode), with adjustable opacity (`40%`–`100%`, default `70%`) per player.
 
 ### 11. Easy Wall
-Quality-of-life wall editing tools for GMs (each sub-feature can be toggled and customized individually in the Settings Center, fully compatible with **Wayfinder Wall Control** and **libWrapper**):
-- **Scene Border Button in Wall Tools**: One-click button in the Wall Tools toolbar that places 4 normal walls along the scene border (`sceneRect`) on the currently viewed level, automatically skipping any already-walled edges and undoable in a single `Ctrl+Z`.
-- **Snap to Closest Wall Endpoint**: Automatically snaps wall endpoints to the nearest existing wall vertex when drawing or dragging walls (with a crisp visual target ring, configurable zoom-independent snap radius `5–50 px`, optional snapping while holding `Shift`, and `Alt` to temporarily bypass).
-- **Drag Connected Points Together**: Smoothly drags all wall endpoints meeting at the same corner/joint together with native live preview clones, atomic single-step `Ctrl+Z` undo, automatic zero-length cleanup, and configurable connection tolerance (`0–10 px`).
+Complete standalone Foundry VTT v14 walling & editing suite designed for a fast 2-step workflow (draw everything quickly, then carve & retype without ever losing canvas zoom):
+- **Movable Bottom-Left Dock & Tidied Left Toolbar**: Opens automatically when entering the Walls layer (closes when leaving), remembers its dragged position, and clears wall-type clutter from the left toolbar so only *Select*, *Draw Walls*, and the *Easy Wall Dock* toggle remain.
+- **Native Draw Walls with Chain Lock**: Chains automatically without holding `Ctrl`, commits every wall immediately (no Enter/double-click required), ends cleanly on `Right-Click`/`Esc` or automatically when closing a room onto an existing vertex, and uses `Ctrl` for standalone single walls.
+- **Drawing Tools**: *Draw Walls*, *Ellipse* (from-center by default, `Ctrl` for corner-to-corner, `Alt` for circle), *Rectangle*, *Arc*, *Freehand*, and one-click *Scene Border* directly on the main bar — plus *Quadratic/Cubic Bézier*, *Regular Polygon*, *Spline*, and *Drawings → Walls* under `+`. All curves and shapes stay in an editable live preview with draggable handles and live segment/smoothing adjustment (`− / +` or `Shift/Alt+Wheel`) until confirmed via **Double-Click**, **Enter**, or **Build**.
+- **Editing Tools**: *Split Wall*, *Door / Window* (live cursor preview + `Shift+Mouse Wheel` width in `0.25`-grid increments), *Retype Wall*, and *Paint Wall Type* (auto-expands clickable Wall Type buttons with colored icons while keeping normal scroll wheel 100% dedicated to zooming) — plus *Merge Walls*, *Fill Gaps* (with optional T-junction splitting), *Batch Wall Properties*, and *Wall Review* (6 diagnostic checks) under `+`.
+- **10 Wall Type Presets & Helpers**: *Normal, Door, Secret Door, Window, Arrow Slit, Terrain, Fence, Ethereal, Invisible*, and *One-Way* (Left/Right/Both), plus zoom-independent **Endpoint Auto-Snap**, smooth **Joint Dragging**, and **Show Lights & Sounds**.
 
 ### 12. Easy-Token Follow
 Accessible directly via a link button in the left **Token Controls** toolbar for both **Players** and **GMs**:
@@ -73,6 +75,9 @@ Accessible directly via a link button in the left **Token Controls** toolbar for
 - **Small Tokens in Front**: Automatically sorts smaller linked tokens visually and clickably in front of larger tokens (e.g. rider in front of mount, familiar in front of hero).
 - **Bidirectional Shared Control**: In *Mount* and *Fixed* modes, owning at least one token in the group lets players move all linked tokens together seamlessly via active-GM socket relay.
 - **Combat Auto-Stop & GM Overview**: Automatically unlinks (or optionally pauses) linked tokens when Combat starts, and includes a dedicated **GM Overview** tab to inspect, adjust, pause, ping, or unlink every linked token on the scene.
+
+### 13. Sidebar Sort
+Per-user (`scope: "client"`) drag-and-drop manager inside the PurplePhoenix Settings Center to reorder and show/hide any left-sidebar **Scene Controls** tab — including Foundry core layers and third-party modules like **PurplePhoenix Prefabs** (`pp-prefabs`).
 
 ---
 

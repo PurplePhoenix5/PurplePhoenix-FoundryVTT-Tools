@@ -11,4 +11,5 @@ import './features/pause-border.js';
 import './features/readable-dice.js';
 import './features/easy-wall.js';
 import './features/easy-follow.js';
+import './features/sidebar-sort.js';
 import './settings-ui.js';

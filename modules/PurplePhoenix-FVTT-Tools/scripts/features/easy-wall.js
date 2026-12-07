@@ -1,18 +1,74 @@
-// Easy Wall feature:
-// 1. Wall Tools button to place normal walls around the scene border (sceneRect)
-// 2. Snap to closest wall endpoint when drawing or dragging walls
-// 3. Drag connected wall endpoints together smoothly with live preview clones
-// Designed for Foundry VTT v14 and full compatibility with Wayfinder Wall Control + libWrapper.
+// Easy Wall 2.0 — Complete Foundry VTT v14 walling & editing suite:
+// - Movable bottom-left Easy Wall Dock (auto-opens on Walls layer, auto-closes when leaving)
+// - Tidied left Wall toolbar (Select, Draw Walls, Easy Wall Dock toggle)
+// - Native Draw Walls enhanced with Chain Lock (Ctrl = single wall, RMB/Esc = finish)
+//   + Auto-end chain when closing a room / snapping to an existing vertex
+// - Endpoint Auto-Snap + Smooth Joint Dragging (native preview clones)
+// - Primary Draw tools: Draw Walls, Ellipse, Rectangle, Arc, Freehand, Scene Border
+//   + Extra Draw tools: Quad/Cubic Bézier, Regular Polygon, Spline, Drawings -> Walls
+// - Primary Edit tools: Split Wall, Door/Window (live preview + Shift+Wheel 0.25-grid sizing),
+//   Retype Wall, Paint Wall Type (clickable button list, normal wheel ALWAYS zooms!)
+//   + Extra Edit tools: Merge Walls, Fill Gaps, Batch Wall Properties, Wall Review
+// - 10 Wall Type Presets (Normal, Door, Secret, Window, Arrow Slit, Terrain, Fence, Ethereal, Invisible, One-Way)
+
+import {
+  normalizeSegmentKey,
+  buildSceneBorderSegments
+} from './easy-wall/geometry.js';
+import {
+  buildPresetWallData,
+  getViewedLevelIds
+} from './easy-wall/presets.js';
+import {
+  wallToolState,
+  setToolHooks,
+  deactivateCustomTool,
+  destroyToolOverlay,
+  applyCrossLayerGhosting,
+  convertSelectedDrawingsToWalls
+} from './easy-wall/tools-controller.js';
+import {
+  setDockHooks,
+  openEasyWallDock,
+  closeEasyWallDock,
+  toggleEasyWallDock,
+  isEasyWallDockOpen,
+  refreshEasyWallDock
+} from './easy-wall/dock-app.js';
+import { refreshBatchAppIfOpen } from './easy-wall/dialogs.js';
 
 const MODULE_ID = 'PurplePhoenix-FVTT-Tools';
+
 const SETTING_ENABLE = 'enableEasyWall';
-const SETTING_BORDER_BUTTON = 'easyWallBorderButton';
+const SETTING_TIDY_TOOLBAR = 'easyWallTidyToolbar';
+const SETTING_AUTO_OPEN_DOCK = 'easyWallAutoOpenDock';
+const SETTING_CHAIN_LOCK = 'easyWallChainLock';
+const SETTING_AUTO_END_VERTEX = 'easyWallAutoEndChainOnVertex';
 const SETTING_SNAP_ENDPOINT = 'easyWallSnapEndpoint';
 const SETTING_SNAP_DISTANCE = 'easyWallSnapDistance';
 const SETTING_SNAP_WITH_SHIFT = 'easyWallSnapWithShift';
 const SETTING_DRAG_TOGETHER = 'easyWallDragTogether';
 const SETTING_DRAG_TOLERANCE = 'easyWallDragTogetherTolerance';
-const TOOL_NAME = 'ppEasyWall';
+const SETTING_SPLIT_T_JUNCTION = 'easyWallSplitAtTJunction';
+const SETTING_SHOW_OTHER_LAYERS = 'easyWallShowOtherLayers';
+const SETTING_DOCK_POS = 'easyWallDockPos';
+
+const DOCK_TOOL_NAME = 'ppEasyWallDock';
+const DRAWINGS_CONVERT_TOOL = 'ppEasyWallConvertDrawings';
+
+const TIDY_HIDDEN_WALL_TOOLS = new Set([
+  'solid',
+  'terrain',
+  'invisible',
+  'ethereal',
+  'doors',
+  'secret',
+  'window',
+  'snap',
+  'togglePalette',
+  'closeDoors',
+  'clear'
+]);
 
 const DEFAULT_SNAP_DISTANCE = 15;
 const DEFAULT_DRAG_TOLERANCE = 1;
@@ -34,7 +90,7 @@ function clearActiveJointOriginals() {
 }
 
 /* -------------------------------------------- */
-/*  Settings & Wayfinder Compatibility Helpers  */
+/*  Settings Helpers                            */
 /* -------------------------------------------- */
 
 function getSetting(key, fallback) {
@@ -49,8 +105,20 @@ function isEasyWallEnabled() {
   return Boolean(getSetting(SETTING_ENABLE, true));
 }
 
-function isBorderButtonEnabled() {
-  return isEasyWallEnabled() && Boolean(getSetting(SETTING_BORDER_BUTTON, true));
+function isTidyToolbarEnabled() {
+  return isEasyWallEnabled() && Boolean(getSetting(SETTING_TIDY_TOOLBAR, true));
+}
+
+function isAutoOpenDockEnabled() {
+  return isEasyWallEnabled() && Boolean(getSetting(SETTING_AUTO_OPEN_DOCK, true));
+}
+
+function isChainLockEnabled() {
+  return isEasyWallEnabled() && Boolean(getSetting(SETTING_CHAIN_LOCK, true));
+}
+
+function isAutoEndChainOnVertexEnabled() {
+  return Boolean(getSetting(SETTING_AUTO_END_VERTEX, true));
 }
 
 function isEndpointSnapEnabled() {
@@ -75,26 +143,12 @@ function getDragTolerancePx() {
   return Number.isFinite(raw) ? Math.clamp(raw, 0, 10) : DEFAULT_DRAG_TOLERANCE;
 }
 
-/**
- * Inspect Wayfinder Wall Control's live toggle state (if installed & active) so we never
- * double-snap or produce duplicate wall updates if the user explicitly flips WWC's toggles on.
- */
-function getWayfinderSnapStatus() {
-  try {
-    const mod = game.modules?.get('wayfinder-wall-control');
-    if (!mod?.active) return null;
-    return mod.api?.snapStatus?.() ?? null;
-  } catch (_e) {
-    return null;
-  }
+function isSplitAtTJunctionEnabled() {
+  return Boolean(getSetting(SETTING_SPLIT_T_JUNCTION, true));
 }
 
-function isWayfinderSnapActive() {
-  return Boolean(getWayfinderSnapStatus()?.snapOn);
-}
-
-function isWayfinderJointActive() {
-  return Boolean(getWayfinderSnapStatus()?.jointOn);
+function isShowOtherLayersEnabled() {
+  return isEasyWallEnabled() && Boolean(getSetting(SETTING_SHOW_OTHER_LAYERS, false));
 }
 
 function refreshSceneControls() {
@@ -132,10 +186,8 @@ function showSnapIndicator(x, y) {
   const innerStroke = 2.5 / scale;
 
   g.clear();
-  // Dark contrast halo
   g.lineStyle(outerStroke, 0x000000, 0.65);
   g.drawCircle(x, y, radius);
-  // Crisp highlight ring + subtle fill
   g.lineStyle(innerStroke, SNAP_RING_COLOR, 1.0);
   g.beginFill(SNAP_RING_COLOR, 0.2);
   g.drawCircle(x, y, radius);
@@ -160,66 +212,8 @@ function destroySnapIndicator() {
 }
 
 /* -------------------------------------------- */
-/*  Feature 1: Scene Border Walls               */
+/*  Scene Border Walls                          */
 /* -------------------------------------------- */
-
-function normalizeSegmentKey(c) {
-  if (!Array.isArray(c) || c.length !== 4) return null;
-  const x0 = Math.round(Number(c[0]));
-  const y0 = Math.round(Number(c[1]));
-  const x1 = Math.round(Number(c[2]));
-  const y1 = Math.round(Number(c[3]));
-  if (![x0, y0, x1, y1].every(Number.isFinite)) return null;
-  if (x0 < x1 || (x0 === x1 && y0 <= y1)) {
-    return `${x0},${y0},${x1},${y1}`;
-  }
-  return `${x1},${y1},${x0},${y0}`;
-}
-
-function buildSceneBorderSegments(sceneRect) {
-  const left = Math.round(sceneRect.left);
-  const top = Math.round(sceneRect.top);
-  const right = Math.round(sceneRect.right);
-  const bottom = Math.round(sceneRect.bottom);
-  if (!(right > left && bottom > top)) return [];
-  return [
-    [left, top, right, top],
-    [right, top, right, bottom],
-    [right, bottom, left, bottom],
-    [left, bottom, left, top]
-  ];
-}
-
-function createNormalWallData(coords, levelIds) {
-  const s = CONST.EDGE_SENSE_TYPES;
-  const m = CONST.WALL_MOVEMENT_TYPES;
-  const dir = CONST.EDGE_DIRECTIONS;
-  const d = CONST.WALL_DOOR_TYPES;
-  const ds = CONST.WALL_DOOR_STATES;
-
-  const data = {
-    c: coords,
-    light: s.NORMAL,
-    move: m.NORMAL,
-    sight: s.NORMAL,
-    sound: s.NORMAL,
-    dir: dir.BOTH,
-    door: d.NONE,
-    ds: ds.CLOSED,
-    threshold: {
-      light: null,
-      sight: null,
-      sound: null,
-      attenuation: false
-    }
-  };
-
-  if (levelIds) {
-    data.levels = levelIds;
-  }
-
-  return data;
-}
 
 async function placeSceneBorderWalls() {
   if (!isEasyWallEnabled()) {
@@ -237,7 +231,6 @@ async function placeSceneBorderWalls() {
   const borderSegments = buildSceneBorderSegments(sceneRect);
   if (borderSegments.length === 0) return [];
 
-  // Skip edges that already have an identical wall on the currently viewed level
   const existingKeys = new Set();
   for (const wallDoc of scene.walls) {
     if (!wallDoc.viewed) continue;
@@ -245,12 +238,17 @@ async function placeSceneBorderWalls() {
     if (key) existingKeys.add(key);
   }
 
-  const levelIds = canvas.level?.id ? [canvas.level.id] : undefined;
+  const levelIds = getViewedLevelIds();
+  const baseNormal = buildPresetWallData('normal', { oneWay: 'both', scene });
   const wallsToCreate = [];
   for (const seg of borderSegments) {
     const key = normalizeSegmentKey(seg);
     if (key && existingKeys.has(key)) continue;
-    wallsToCreate.push(createNormalWallData(seg, levelIds));
+    wallsToCreate.push({
+      ...foundry.utils.deepClone(baseNormal),
+      c: seg,
+      ...(levelIds ? { levels: levelIds } : {})
+    });
   }
 
   if (wallsToCreate.length === 0) {
@@ -274,26 +272,17 @@ async function placeSceneBorderWalls() {
 }
 
 /* -------------------------------------------- */
-/*  Feature 2: Snap to Closest Wall Endpoint    */
+/*  Snap to Closest Wall Endpoint               */
 /* -------------------------------------------- */
 
 function shouldSnapEndpoint(event) {
   if (!isEndpointSnapEnabled()) return false;
-  if (isWayfinderSnapActive()) return false;
   // Hold Alt while dragging/drawing to temporarily suppress endpoint snapping
   if (event?.altKey || game.keyboard?.isModifierActive?.('ALT')) return false;
   if (event?.shiftKey && !isSnapWithShiftEnabled()) return false;
   return true;
 }
 
-/**
- * Find the closest endpoint among viewed walls within the configured screen-pixel radius.
- * @param {{x: number, y: number}} point
- * @param {object} [options]
- * @param {Set<string>} [options.excludeWallIds]
- * @param {Array<[number, number]>} [options.excludePoints]
- * @returns {{x: number, y: number, dist: number}|null}
- */
 function findClosestWallEndpoint(point, { excludeWallIds = null, excludePoints = null } = {}) {
   if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
   const placeables = canvas?.walls?.placeables;
@@ -346,13 +335,35 @@ function findClosestWallEndpoint(point, { excludeWallIds = null, excludePoints =
   return found ? { x: bestX, y: bestY, dist: Math.sqrt(bestDistSq) } : null;
 }
 
+/**
+ * Test whether `(x, y)` coincides with any existing viewed wall endpoint (e.g. closing a room).
+ */
+export function hasExistingWallVertexAt(x, y, excludePoint = null, tolPx = 2.0) {
+  const placeables = canvas?.walls?.placeables;
+  if (!Array.isArray(placeables) || placeables.length === 0) return false;
+  const tolSq = tolPx * tolPx;
+  for (const wall of placeables) {
+    if (!wall || wall.destroyed || wall.isPreview) continue;
+    const doc = wall.document;
+    if (!doc || doc.viewed === false) continue;
+    const c = doc.c;
+    if (!Array.isArray(c) || c.length < 4) continue;
+    for (let idx = 0; idx < 4; idx += 2) {
+      const ex = c[idx];
+      const ey = c[idx + 1];
+      if (excludePoint && Math.hypot(ex - excludePoint[0], ey - excludePoint[1]) <= tolPx) continue;
+      const dx = ex - x;
+      const dy = ey - y;
+      if ((dx * dx) + (dy * dy) <= tolSq) return true;
+    }
+  }
+  return false;
+}
+
 /* -------------------------------------------- */
-/*  Feature 3: Drag Connected Points Together   */
+/*  Drag Connected Points Together              */
 /* -------------------------------------------- */
 
-/**
- * Locate other viewed, draggable walls that share an endpoint with `jointOrigin`.
- */
 function findConnectedWallEndpoints(primaryWall, jointOrigin, event) {
   const placeables = primaryWall?.layer?.placeables;
   if (!Array.isArray(placeables) || placeables.length === 0) return [];
@@ -370,7 +381,6 @@ function findConnectedWallEndpoints(primaryWall, jointOrigin, event) {
 
     const c = other.document?.c;
     if (!Array.isArray(c) || c.length < 4) continue;
-    // Skip degenerate zero-length walls
     if (c[0] === c[2] && c[1] === c[3]) continue;
 
     const d0Sq = ((c[0] - jx) ** 2) + ((c[1] - jy) ** 2);
@@ -379,7 +389,6 @@ function findConnectedWallEndpoints(primaryWall, jointOrigin, event) {
     const match1 = d1Sq <= tolSq;
     if (!match0 && !match1) continue;
 
-    // If both ends somehow fall within tolerance, move only the closer one
     const endpointIndex = (match0 && (!match1 || d0Sq <= d1Sq)) ? 0 : 1;
     const fixedPoint = endpointIndex === 0 ? [c[2], c[3]] : [c[0], c[1]];
     matches.push({ original: other, endpointIndex, fixedPoint });
@@ -389,15 +398,20 @@ function findConnectedWallEndpoints(primaryWall, jointOrigin, event) {
 }
 
 /* -------------------------------------------- */
-/*  WallsLayer Wrappers (Drawing New Walls)     */
+/*  WallsLayer Wrappers (Drawing + Chain Lock)  */
 /* -------------------------------------------- */
 
 function wallsLayerCreateDragPreviewDataWrapper(wrapped, event) {
+  // When Chain Lock is ON and we are starting a brand-new wall (not actively chaining),
+  // clear `_last.point` so holding Ctrl for a single wall never attaches to a prior wall!
+  if (isChainLockEnabled() && !this._chain && this._last) {
+    this._last = { point: null };
+  }
+
   const data = wrapped.call(this, event);
   const origin = event?.interactionData?.origin;
-  const isChain = Boolean(this._chain || event?.ctrlKey || event?.metaKey);
+  const isChain = Boolean(this._chain || (!isChainLockEnabled() && (event?.ctrlKey || event?.metaKey)));
 
-  // Do not override chained start points anchored to the previous wall endpoint
   if (isChain && this._last?.point) {
     clearSnapIndicator();
     return data;
@@ -446,6 +460,58 @@ function wallsLayerOnDragLeftMoveWrapper(wrapped, event) {
   return result;
 }
 
+/**
+ * Chain Lock + Auto-End on Closed Room / Existing Vertex for native Foundry Draw Walls.
+ * - Normal drop: commits wall immediately and chains automatically without holding Ctrl.
+ * - Hold Ctrl/Cmd: draws a single standalone wall without chaining.
+ * - Right-click / Esc: ends the chain cleanly (all placed walls stay intact).
+ * - Endpoint lands on existing vertex (closing a room): ends chain automatically when enabled.
+ */
+function wallsLayerOnDragLeftDropWrapper(wrapped, event) {
+  if (!isChainLockEnabled()) {
+    return wrapped.call(this, event);
+  }
+
+  if (event.button === 2) return;
+  const preview = event?.interactionData?.preview;
+  if (!preview || preview._destroyed) return;
+
+  const coords = preview.document?.c;
+  if (!Array.isArray(coords) || coords.length < 4) return wrapped.call(this, event);
+  const start = [coords[0], coords[1]];
+  const dest = [coords[2], coords[3]];
+
+  const invertSingle = Boolean(event.ctrlKey || event.metaKey);
+  const closedOnVertex = isAutoEndChainOnVertexEnabled() && hasExistingWallVertexAt(dest[0], dest[1], start);
+  const shouldContinueChain = !invertSingle && !closedOnVertex;
+
+  if (shouldContinueChain) {
+    event.preventDefault();
+    this._chain = true;
+  } else {
+    this._chain = false;
+  }
+
+  const maybeChain = () => {
+    if (!this._chain) {
+      this._last = { point: null };
+      return;
+    }
+    event.interactionData.origin = { x: dest[0], y: dest[1] };
+    event.interactionData.clearPreviewContainer = true;
+    this._onDragLeftStart(event);
+  };
+
+  if (coords[0] === coords[2] && coords[1] === coords[3]) {
+    this.clearPreviewContainer();
+    maybeChain();
+    return;
+  }
+
+  this._last = { point: dest };
+  this._commitDragLeftDrop(event).finally(maybeChain);
+}
+
 function wallsLayerCommitDragLeftDropWrapper(wrapped, event) {
   clearSnapIndicator();
   return wrapped.call(this, event);
@@ -481,7 +547,7 @@ function wallInitializeDragLeftWrapper(wrapped, event) {
     const excludedWallIds = new Set([this.id]);
     const jointClones = [];
 
-    if (isDragTogetherEnabled() && !isWayfinderJointActive()) {
+    if (isDragTogetherEnabled()) {
       const connected = findConnectedWallEndpoints(this, jointOrigin, event);
       for (const match of connected) {
         const other = match.original;
@@ -496,9 +562,7 @@ function wallInitializeDragLeftWrapper(wrapped, event) {
         clone.visible = false;
         this.layer.preview.addChild(clone);
         clone.draw().then(c => {
-          if (c && !c.destroyed) {
-            c.visible = true;
-          }
+          if (c && !c.destroyed) c.visible = true;
         });
 
         jointClones.push({
@@ -539,7 +603,6 @@ function wallOnDragLeftMoveWrapper(wrapped, event) {
   const { destination, fixed, origin } = interaction;
   const snapExclude = interaction._ppSnapExclude ?? { excludeWallIds: new Set([this.id]), excludePoints: null };
 
-  // Single-wall endpoint pivot (+ smooth joined walls)
   if (clones.length === 1) {
     const primaryClone = clones[0];
     let pt = fixed
@@ -577,7 +640,6 @@ function wallOnDragLeftMoveWrapper(wrapped, event) {
     return result;
   }
 
-  // Multi-wall group translation: optionally snap the grabbed anchor corner to an unselected endpoint
   if (destination && origin && shouldSnapEndpoint(event)) {
     const p0 = fixed ? this.coords.slice(0, 2) : this.coords.slice(2, 4);
     const rawTarget = {
@@ -633,13 +695,11 @@ function wallOnDragLeftDropWrapper(wrapped, event) {
   const snapExclude = interaction._ppSnapExclude ?? { excludeWallIds: new Set([this.id]), excludePoints: null };
   const jointClones = Array.isArray(interaction._ppJointClones) ? interaction._ppJointClones : [];
 
-  // Single-wall endpoint pivot
   if (clones.length === 1) {
     const snapHit = (destination && shouldSnapEndpoint(event))
       ? findClosestWallEndpoint(destination, snapExclude)
       : null;
 
-    // Nothing for Easy Wall to override -> hand straight off to Foundry / Wayfinder
     if (!snapHit && jointClones.length === 0) {
       return wrapped.call(this, event);
     }
@@ -691,16 +751,13 @@ function wallOnDragLeftDropWrapper(wrapped, event) {
       }
     }
 
-    if (updates.length === 0 && collapsedIds.length === 0) {
-      return;
-    }
+    if (updates.length === 0 && collapsedIds.length === 0) return;
 
     interaction.clearPreviewContainer = false;
     commitWallChanges(this.layer, updates, collapsedIds);
     return;
   }
 
-  // Multi-wall group drag: commit snapped group offset only if Endpoint Snap hit
   if (destination && origin && shouldSnapEndpoint(event)) {
     const p0 = fixed ? this.coords.slice(0, 2) : this.coords.slice(2, 4);
     const rawTarget = {
@@ -762,6 +819,53 @@ function wrapMethod(cls, targetPath, methodName, wrapperFn, type = 'WRAPPER') {
 }
 
 /* -------------------------------------------- */
+/*  Dock & Tool Bridge Wiring                   */
+/* -------------------------------------------- */
+
+function getDockToggleStates() {
+  return {
+    chainLock: isChainLockEnabled(),
+    snapEndpoint: isEndpointSnapEnabled(),
+    jointDrag: isDragTogetherEnabled(),
+    gridSnap: Boolean(canvas?.forceSnapVertices),
+    crossLayer: isShowOtherLayersEnabled()
+  };
+}
+
+async function handleDockToggle(toggleId) {
+  if (toggleId === 'chainLock') {
+    await game.settings.set(MODULE_ID, SETTING_CHAIN_LOCK, !isChainLockEnabled());
+  } else if (toggleId === 'snapEndpoint') {
+    await game.settings.set(MODULE_ID, SETTING_SNAP_ENDPOINT, !isEndpointSnapEnabled());
+  } else if (toggleId === 'jointDrag') {
+    await game.settings.set(MODULE_ID, SETTING_DRAG_TOGETHER, !isDragTogetherEnabled());
+  } else if (toggleId === 'gridSnap') {
+    if (canvas) {
+      canvas.forceSnapVertices = !canvas.forceSnapVertices;
+      if (ui.controls?.tools?.snap) {
+        ui.controls.tools.snap.active = canvas.forceSnapVertices;
+      }
+    }
+  } else if (toggleId === 'crossLayer') {
+    const next = !isShowOtherLayersEnabled();
+    await game.settings.set(MODULE_ID, SETTING_SHOW_OTHER_LAYERS, next);
+    applyCrossLayerGhosting(next);
+  }
+}
+
+function handleWallsLayerActivation(active) {
+  if (!game.user?.isGM || !isEasyWallEnabled()) return;
+  if (active) {
+    if (isAutoOpenDockEnabled()) openEasyWallDock();
+    applyCrossLayerGhosting(isShowOtherLayersEnabled());
+  } else {
+    deactivateCustomTool();
+    closeEasyWallDock();
+    applyCrossLayerGhosting(false);
+  }
+}
+
+/* -------------------------------------------- */
 /*  API & Lifecycle Hooks                       */
 /* -------------------------------------------- */
 
@@ -771,11 +875,28 @@ function registerApi() {
   mod.api ??= {};
   mod.api.easyWall = {
     placeSceneBorderWalls,
-    findClosestWallEndpoint
+    findClosestWallEndpoint,
+    openDock: openEasyWallDock,
+    closeDock: closeEasyWallDock,
+    toggleDock: toggleEasyWallDock,
+    state: wallToolState
   };
 }
 
 Hooks.once('init', () => {
+  setToolHooks({
+    findClosestEndpoint: pt => findClosestWallEndpoint(pt),
+    isEndpointSnapEnabled,
+    isSplitAtTJunctionEnabled,
+    isCrossLayerEnabled: isShowOtherLayersEnabled
+  });
+
+  setDockHooks({
+    placeSceneBorderWalls,
+    getToggleStates: getDockToggleStates,
+    toggleSetting: handleDockToggle
+  });
+
   game.settings.register(MODULE_ID, SETTING_ENABLE, {
     name: 'EASYWALL.Enable',
     hint: 'EASYWALL.EnableHint',
@@ -783,20 +904,53 @@ Hooks.once('init', () => {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => {
+    onChange: enabled => {
       clearSnapIndicator();
+      if (!enabled) {
+        deactivateCustomTool();
+        closeEasyWallDock();
+        applyCrossLayerGhosting(false);
+      }
       refreshSceneControls();
     }
   });
 
-  game.settings.register(MODULE_ID, SETTING_BORDER_BUTTON, {
-    name: 'EASYWALL.BorderButton',
-    hint: 'EASYWALL.BorderButtonHint',
+  game.settings.register(MODULE_ID, SETTING_TIDY_TOOLBAR, {
+    name: 'EASYWALL.TidyToolbar',
+    hint: 'EASYWALL.TidyToolbarHint',
     scope: 'world',
     config: false,
     type: Boolean,
     default: true,
     onChange: refreshSceneControls
+  });
+
+  game.settings.register(MODULE_ID, SETTING_AUTO_OPEN_DOCK, {
+    name: 'EASYWALL.AutoOpenDock',
+    hint: 'EASYWALL.AutoOpenDockHint',
+    scope: 'client',
+    config: false,
+    type: Boolean,
+    default: true
+  });
+
+  game.settings.register(MODULE_ID, SETTING_CHAIN_LOCK, {
+    name: 'EASYWALL.ChainLock',
+    hint: 'EASYWALL.ChainLockHint',
+    scope: 'client',
+    config: false,
+    type: Boolean,
+    default: true,
+    onChange: refreshEasyWallDock
+  });
+
+  game.settings.register(MODULE_ID, SETTING_AUTO_END_VERTEX, {
+    name: 'EASYWALL.AutoEndChainOnVertex',
+    hint: 'EASYWALL.AutoEndChainOnVertexHint',
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: true
   });
 
   game.settings.register(MODULE_ID, SETTING_SNAP_ENDPOINT, {
@@ -806,7 +960,10 @@ Hooks.once('init', () => {
     config: false,
     type: Boolean,
     default: true,
-    onChange: clearSnapIndicator
+    onChange: () => {
+      clearSnapIndicator();
+      refreshEasyWallDock();
+    }
   });
 
   game.settings.register(MODULE_ID, SETTING_SNAP_DISTANCE, {
@@ -834,7 +991,8 @@ Hooks.once('init', () => {
     scope: 'world',
     config: false,
     type: Boolean,
-    default: true
+    default: true,
+    onChange: refreshEasyWallDock
   });
 
   game.settings.register(MODULE_ID, SETTING_DRAG_TOLERANCE, {
@@ -847,13 +1005,39 @@ Hooks.once('init', () => {
     default: DEFAULT_DRAG_TOLERANCE
   });
 
+  game.settings.register(MODULE_ID, SETTING_SPLIT_T_JUNCTION, {
+    name: 'EASYWALL.SplitAtTJunction',
+    hint: 'EASYWALL.SplitAtTJunctionHint',
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: true
+  });
+
+  game.settings.register(MODULE_ID, SETTING_SHOW_OTHER_LAYERS, {
+    name: 'EASYWALL.ShowOtherLayers',
+    hint: 'EASYWALL.ShowOtherLayersHint',
+    scope: 'client',
+    config: false,
+    type: Boolean,
+    default: false,
+    onChange: val => {
+      applyCrossLayerGhosting(val);
+      refreshEasyWallDock();
+    }
+  });
+
+  game.settings.register(MODULE_ID, SETTING_DOCK_POS, {
+    name: 'Easy Wall Dock Position',
+    scope: 'client',
+    config: false,
+    type: Object,
+    default: null
+  });
+
   registerApi();
 });
 
-// Register wrappers during setup (after libWrapper initializes, before canvas draws).
-// Every wrapped method is deliberately disjoint from Wayfinder Wall Control's monkey-patches
-// (_getWallEndpointCoordinates, _onDragLeftStart, _onDragLeftDrop on WallsLayer,
-// and _prepareDragLeftDropUpdates on Wall) so there are zero libWrapper conflict warnings.
 Hooks.once('setup', () => {
   const WallsLayerClass = CONFIG.Canvas?.layers?.walls?.layerClass ?? foundry.canvas?.layers?.WallsLayer;
   const WallClass = CONFIG.Wall?.objectClass ?? foundry.canvas?.placeables?.Wall;
@@ -871,6 +1055,13 @@ Hooks.once('setup', () => {
     '_onDragLeftMove',
     wallsLayerOnDragLeftMoveWrapper,
     'WRAPPER'
+  );
+  wrapMethod(
+    WallsLayerClass,
+    'CONFIG.Canvas.layers.walls.layerClass.prototype._onDragLeftDrop',
+    '_onDragLeftDrop',
+    wallsLayerOnDragLeftDropWrapper,
+    'MIXED'
   );
   wrapMethod(
     WallsLayerClass,
@@ -932,32 +1123,108 @@ Hooks.once('setup', () => {
 });
 
 Hooks.once('ready', registerApi);
-Hooks.on('canvasTearDown', () => {
-  destroySnapIndicator();
-  clearActiveJointOriginals();
+
+Hooks.on('canvasReady', () => {
+  if (canvas?.activeLayer === canvas?.walls) {
+    handleWallsLayerActivation(true);
+  }
 });
 
-Hooks.on('getSceneControlButtons', controls => {
-  if (!isBorderButtonEnabled()) return;
-  if (!game.user?.isGM) return;
+Hooks.on('canvasTearDown', () => {
+  deactivateCustomTool();
+  closeEasyWallDock();
+  destroySnapIndicator();
+  destroyToolOverlay();
+  clearActiveJointOriginals();
+  applyCrossLayerGhosting(false);
+});
 
-  const wallTools = controls?.walls?.tools;
-  if (!wallTools || typeof wallTools !== 'object' || Array.isArray(wallTools)) return;
+Hooks.on('controlWall', () => {
+  refreshBatchAppIfOpen();
+});
 
-  const orders = Object.values(wallTools)
-    .map(tool => Number(tool?.order))
-    .filter(Number.isFinite);
-  const nextOrder = orders.length > 0 ? Math.max(...orders) + 1 : 14;
-
-  wallTools[TOOL_NAME] = {
-    name: TOOL_NAME,
-    order: nextOrder,
-    title: 'EASYWALL.ButtonTitle',
-    icon: 'fa-solid fa-border-outer',
-    visible: game.user.isGM,
-    button: true,
-    onChange: () => {
-      placeSceneBorderWalls();
+// Ensure clicking Select or Draw Walls in the left toolbar ALWAYS exits any active custom Easy Wall tool,
+// even if Foundry's SceneControls already considered `select` the active native tool.
+Hooks.on('renderSceneControls', (_app, element) => {
+  const root = element instanceof HTMLElement ? element : element?.[0];
+  if (!root || root.dataset.ppEwBound) return;
+  root.dataset.ppEwBound = '1';
+  root.addEventListener('click', ev => {
+    const btn = ev.target?.closest?.('button.tool[data-tool]');
+    if (!btn) return;
+    const tName = btn.dataset.tool;
+    if (tName === 'select' || tName === 'wall') {
+      deactivateCustomTool();
+      if (isEasyWallDockOpen()) refreshEasyWallDock();
     }
-  };
+  }, true);
+});
+
+// Tidy up the left Wall toolbar & wire automatic dock open/close on Walls layer transitions
+Hooks.on('getSceneControlButtons', controls => {
+  if (!isEasyWallEnabled() || !game.user?.isGM) return;
+
+  const wallsCtrl = controls?.walls;
+  if (wallsCtrl?.tools && typeof wallsCtrl.tools === 'object' && !Array.isArray(wallsCtrl.tools)) {
+    // 1. Tidy left Wall toolbar: hide wall types & clutter (everything lives cleanly in the bottom-left Dock)
+    if (isTidyToolbarEnabled()) {
+      for (const toolKey of TIDY_HIDDEN_WALL_TOOLS) {
+        if (wallsCtrl.tools[toolKey]) {
+          wallsCtrl.tools[toolKey].visible = false;
+        }
+      }
+    }
+
+    // 2. Add compact Easy Wall Dock toggle button right below Select & Draw Walls
+    const visibleOrders = Object.values(wallsCtrl.tools)
+      .filter(t => t?.visible !== false)
+      .map(t => Number(t?.order))
+      .filter(Number.isFinite);
+    const nextOrder = visibleOrders.length > 0 ? Math.max(...visibleOrders) + 1 : 3;
+
+    wallsCtrl.tools[DOCK_TOOL_NAME] = {
+      name: DOCK_TOOL_NAME,
+      order: nextOrder,
+      title: 'EASYWALL.DockToggleTitle',
+      icon: 'fa-solid fa-compass-drafting',
+      visible: true,
+      button: true,
+      onChange: () => {
+        toggleEasyWallDock();
+      }
+    };
+
+    // 3. Wrap walls control onChange / onToolChange to auto-open/close dock and sync active highlight
+    const prevOnChange = wallsCtrl.onChange;
+    wallsCtrl.onChange = (event, active) => {
+      prevOnChange?.(event, active);
+      handleWallsLayerActivation(Boolean(active));
+    };
+
+    const prevOnToolChange = wallsCtrl.onToolChange;
+    wallsCtrl.onToolChange = (event, tool, active) => {
+      prevOnToolChange?.(event, tool, active);
+      if (active && (tool?.name === 'wall' || (tool?.name === 'select' && event?.isTrusted))) {
+        deactivateCustomTool();
+      }
+      if (isEasyWallDockOpen()) refreshEasyWallDock();
+    };
+  }
+
+  // Also offer a 1-click "Drawings -> Walls" button on the Drawings layer
+  const drawingsTools = controls?.drawings?.tools;
+  if (drawingsTools && typeof drawingsTools === 'object' && !Array.isArray(drawingsTools)) {
+    const orders = Object.values(drawingsTools).map(t => Number(t?.order)).filter(Number.isFinite);
+    drawingsTools[DRAWINGS_CONVERT_TOOL] = {
+      name: DRAWINGS_CONVERT_TOOL,
+      order: orders.length > 0 ? Math.max(...orders) + 1 : 10,
+      title: 'EASYWALL.Tools.ConvertDrawings',
+      icon: 'fa-solid fa-wand-magic-sparkles',
+      visible: true,
+      button: true,
+      onChange: () => {
+        convertSelectedDrawingsToWalls();
+      }
+    };
+  }
 });

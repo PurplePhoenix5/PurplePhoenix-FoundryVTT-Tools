@@ -1,5 +1,10 @@
 // scripts/settings-ui.js
 import { openSimpleLightSettings } from './features/simple-light-settings.js';
+import {
+  getSidebarSortEntries,
+  saveSidebarSortConfig,
+  resetSidebarSortConfig
+} from './features/sidebar-sort.js';
 
 const MODULE_ID = 'PurplePhoenix-FVTT-Tools';
 
@@ -113,12 +118,17 @@ const FEATURE_GROUPS = [
     restricted: true,
     keys: [
       'enableEasyWall',
-      'easyWallBorderButton',
+      'easyWallTidyToolbar',
+      'easyWallAutoOpenDock',
+      'easyWallChainLock',
+      'easyWallAutoEndChainOnVertex',
       'easyWallSnapEndpoint',
       'easyWallSnapDistance',
       'easyWallSnapWithShift',
       'easyWallDragTogether',
-      'easyWallDragTogetherTolerance'
+      'easyWallDragTogetherTolerance',
+      'easyWallSplitAtTJunction',
+      'easyWallShowOtherLayers'
     ]
   },
   {
@@ -138,6 +148,15 @@ const FEATURE_GROUPS = [
       'easyFollowSmallOnTop',
       'easyFollowShowLines'
     ]
+  },
+  {
+    id: 'sidebar-sort',
+    icon: 'fa-solid fa-bars-staggered',
+    titleKey: 'SETTINGSUI.GroupSidebarSortTitle',
+    descKey: 'SETTINGSUI.GroupSidebarSortDesc',
+    enableKey: 'enableSidebarSort',
+    restricted: false,
+    keys: ['enableSidebarSort']
   }
 ];
 
@@ -402,6 +421,97 @@ function ensureSettingsCenterStyles() {
       align-items: center;
       gap: 8px;
     }
+    .pp-sbs-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .pp-sbs-hint {
+      margin: 0;
+      font-size: 0.82rem;
+      opacity: 0.78;
+      line-height: 1.35;
+    }
+    .pp-sbs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pp-sbs-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: grab;
+      transition: border-color 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+    }
+    .pp-sbs-item:active {
+      cursor: grabbing;
+    }
+    .pp-sbs-item.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+    .pp-sbs-item.drag-over {
+      border-color: rgba(192, 132, 252, 0.95);
+      background: rgba(155, 89, 182, 0.22);
+    }
+    .pp-sbs-item.is-hidden {
+      opacity: 0.48;
+    }
+    .pp-sbs-handle {
+      opacity: 0.55;
+      font-size: 0.85rem;
+      flex: 0 0 auto;
+    }
+    .pp-sbs-icon {
+      width: 22px;
+      text-align: center;
+      font-size: 0.95rem;
+      flex: 0 0 22px;
+    }
+    .pp-sbs-name {
+      flex: 1 1 auto;
+      font-weight: 600;
+      font-size: 0.88rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pp-sbs-id {
+      font-size: 0.72rem;
+      opacity: 0.5;
+      font-family: monospace;
+      flex: 0 0 auto;
+    }
+    .pp-sbs-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .pp-sbs-actions button {
+      width: 26px;
+      height: 26px !important;
+      min-height: 26px !important;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+    .pp-sbs-actions button.is-off {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
   `;
   document.head.appendChild(style);
 }
@@ -552,6 +662,42 @@ export class PurplePhoenixSettingsApp extends foundry.applications.api.Applicati
                   <span>${foundry.utils.escapeHTML(game.i18n.localize('SIMPLELIGHT.ConfigMenuButton'))}</span>
                 </button>
               </div>
+            </div>
+          `;
+        } else if (g.id === 'sidebar-sort') {
+          const entries = getSidebarSortEntries();
+          const rowsHtml = entries.length === 0
+            ? `<p class="pp-sbs-hint">${foundry.utils.escapeHTML(game.i18n.localize('SIDEBARSORT.EmptyList'))}</p>`
+            : entries.map(entry => `
+              <div class="pp-sbs-item ${entry.hidden ? 'is-hidden' : ''}" draggable="true" data-sbs-name="${foundry.utils.escapeHTML(entry.name)}" data-sbs-hidden="${entry.hidden ? '1' : '0'}">
+                <i class="fa-solid fa-grip-vertical pp-sbs-handle" inert></i>
+                <i class="${foundry.utils.escapeHTML(entry.icon)} pp-sbs-icon" inert></i>
+                <span class="pp-sbs-name">${foundry.utils.escapeHTML(entry.title)}</span>
+                <span class="pp-sbs-id">${foundry.utils.escapeHTML(entry.name)}</span>
+                <div class="pp-sbs-actions">
+                  <button type="button" data-sbs-move="up" title="${foundry.utils.escapeHTML(game.i18n.localize('SIDEBARSORT.MoveUp'))}">
+                    <i class="fa-solid fa-chevron-up" inert></i>
+                  </button>
+                  <button type="button" data-sbs-move="down" title="${foundry.utils.escapeHTML(game.i18n.localize('SIDEBARSORT.MoveDown'))}">
+                    <i class="fa-solid fa-chevron-down" inert></i>
+                  </button>
+                  <button type="button" class="${entry.hidden ? 'is-off' : ''}" data-sbs-toggle-hide title="${foundry.utils.escapeHTML(game.i18n.localize(entry.hidden ? 'SIDEBARSORT.ShowControl' : 'SIDEBARSORT.HideControl'))}">
+                    <i class="fa-solid ${entry.hidden ? 'fa-eye-slash' : 'fa-eye'}" inert></i>
+                  </button>
+                </div>
+              </div>
+            `).join('');
+
+          extraInfoHtml = `
+            <div class="pp-sbs-card">
+              <div class="pp-setting-title-row">
+                <span class="pp-setting-title">${foundry.utils.escapeHTML(game.i18n.localize('SIDEBARSORT.ListTitle'))}</span>
+                <span class="pp-badge pp-badge-client" data-tooltip="${foundry.utils.escapeHTML(game.i18n.localize('SETTINGSUI.BadgeClientTooltip'))}">
+                  ${foundry.utils.escapeHTML(game.i18n.localize('SETTINGSUI.BadgeClient'))}
+                </span>
+              </div>
+              <p class="pp-sbs-hint">${foundry.utils.escapeHTML(game.i18n.localize('SIDEBARSORT.ListHint'))}</p>
+              <div class="pp-sbs-list" data-sbs-list>${rowsHtml}</div>
             </div>
           `;
         }
@@ -744,10 +890,13 @@ export class PurplePhoenixSettingsApp extends foundry.applications.api.Applicati
       openSimpleLightSettings();
     });
 
+    // 5c. Sidebar Sort interactive drag-and-drop, up/down arrows, and show/hide toggle
+    this.#bindSidebarSortList(root);
+
     // 6. Reset current feature defaults
-    root.querySelector('[data-action="resetFeature"]')?.addEventListener('click', ev => {
+    root.querySelector('[data-action="resetFeature"]')?.addEventListener('click', async ev => {
       ev.preventDefault();
-      this.#resetCurrentFeatureDefaults();
+      await this.#resetCurrentFeatureDefaults();
     });
 
     // 7. Cancel button
@@ -776,7 +925,91 @@ export class PurplePhoenixSettingsApp extends foundry.applications.api.Applicati
     });
   }
 
-  #resetCurrentFeatureDefaults() {
+  #bindSidebarSortList(root) {
+    const listEl = root.querySelector('[data-sbs-list]');
+    if (!listEl) return;
+
+    let draggedItem = null;
+
+    listEl.addEventListener('dragstart', ev => {
+      const item = ev.target.closest('.pp-sbs-item');
+      if (!item) return;
+      draggedItem = item;
+      item.classList.add('dragging');
+      ev.dataTransfer?.setData('text/plain', item.dataset.sbsName || '');
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move';
+    });
+
+    listEl.addEventListener('dragend', () => {
+      if (draggedItem) draggedItem.classList.remove('dragging');
+      draggedItem = null;
+      listEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+
+    listEl.addEventListener('dragover', ev => {
+      if (!draggedItem) return;
+      ev.preventDefault();
+      const target = ev.target.closest('.pp-sbs-item');
+      if (!target || target === draggedItem) return;
+      listEl.querySelectorAll('.drag-over').forEach(el => {
+        if (el !== target) el.classList.remove('drag-over');
+      });
+      target.classList.add('drag-over');
+      const rect = target.getBoundingClientRect();
+      const before = ev.clientY < rect.top + (rect.height / 2);
+      if (before) listEl.insertBefore(draggedItem, target);
+      else listEl.insertBefore(draggedItem, target.nextSibling);
+    });
+
+    listEl.addEventListener('drop', ev => {
+      if (!draggedItem) return;
+      ev.preventDefault();
+      listEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+
+    listEl.addEventListener('click', ev => {
+      const moveBtn = ev.target.closest('[data-sbs-move]');
+      if (moveBtn) {
+        ev.preventDefault();
+        const item = moveBtn.closest('.pp-sbs-item');
+        if (!item) return;
+        if (moveBtn.dataset.sbsMove === 'up' && item.previousElementSibling) {
+          listEl.insertBefore(item, item.previousElementSibling);
+        } else if (moveBtn.dataset.sbsMove === 'down' && item.nextElementSibling) {
+          listEl.insertBefore(item.nextElementSibling, item);
+        }
+        return;
+      }
+
+      const hideBtn = ev.target.closest('[data-sbs-toggle-hide]');
+      if (hideBtn) {
+        ev.preventDefault();
+        const item = hideBtn.closest('.pp-sbs-item');
+        if (!item) return;
+        const currentlyHidden = item.dataset.sbsHidden === '1';
+        if (!currentlyHidden) {
+          const visibleCount = Array.from(listEl.querySelectorAll('.pp-sbs-item'))
+            .filter(el => el.dataset.sbsHidden !== '1').length;
+          if (visibleCount <= 1) {
+            ui.notifications.warn(game.i18n.localize('SIDEBARSORT.CannotHideAll'));
+            return;
+          }
+        }
+        const nextHidden = !currentlyHidden;
+        item.dataset.sbsHidden = nextHidden ? '1' : '0';
+        item.classList.toggle('is-hidden', nextHidden);
+        hideBtn.classList.toggle('is-off', nextHidden);
+        hideBtn.title = game.i18n.localize(nextHidden ? 'SIDEBARSORT.ShowControl' : 'SIDEBARSORT.HideControl');
+        const icon = hideBtn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('fa-eye-slash', nextHidden);
+          icon.classList.toggle('fa-eye', !nextHidden);
+        }
+      }
+    });
+  }
+
+  async #resetCurrentFeatureDefaults() {
     const root = this.element;
     if (!root) return;
     const group = FEATURE_GROUPS.find(g => g.id === this.activeFeatureId);
@@ -800,6 +1033,12 @@ export class PurplePhoenixSettingsApp extends foundry.applications.api.Applicati
         if (color) color.value = strVal;
       }
     }
+
+    if (group.id === 'sidebar-sort') {
+      await resetSidebarSortConfig();
+      this.render({ force: true });
+    }
+
     ui.notifications.info(game.i18n.localize('SETTINGS.ResetInfo'));
   }
 
@@ -832,6 +1071,16 @@ export class PurplePhoenixSettingsApp extends foundry.applications.api.Applicati
       if (String(current) !== String(value)) {
         await game.settings.set(MODULE_ID, key, value);
       }
+    }
+
+    const sbsItems = Array.from(root.querySelectorAll('[data-sbs-list] .pp-sbs-item'));
+    if (sbsItems.length > 0) {
+      const order = sbsItems.map(el => el.dataset.sbsName).filter(Boolean);
+      const hidden = sbsItems
+        .filter(el => el.dataset.sbsHidden === '1')
+        .map(el => el.dataset.sbsName)
+        .filter(Boolean);
+      await saveSidebarSortConfig({ order, hidden });
     }
 
     ui.notifications.info(game.i18n.localize('SETTINGSUI.SavedNotification'));
