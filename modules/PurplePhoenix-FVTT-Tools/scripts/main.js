@@ -12,4 +12,5 @@ import './features/readable-dice.js';
 import './features/easy-wall.js';
 import './features/easy-follow.js';
 import './features/sidebar-sort.js';
+import './features/compact-combat.js';
 import './settings-ui.js';

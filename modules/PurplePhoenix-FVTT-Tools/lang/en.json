@@ -229,6 +229,8 @@
   "SETTINGSUI.GroupEasyFollowDesc": "Link tokens for familiars, summons, and mounts directly via the left Token Controls bar (Follow, Mount, and Fixed Formation) with automatic small-on-top sorting, Combat auto-stop, and a GM overview manager.",
   "SETTINGSUI.GroupSidebarSortTitle": "Sidebar Sort",
   "SETTINGSUI.GroupSidebarSortDesc": "Reorder and show/hide the left-side Scene Controls toolbar tabs per user (including module controls such as PurplePhoenix Prefabs).",
+  "SETTINGSUI.GroupCompactCombatTitle": "Compact Combat Tracker",
+  "SETTINGSUI.GroupCompactCombatDesc": "Automatically switches the right-click popped-out Combat Tracker to a sleek, resizable compact layout (keeping all buttons, fields, and effects) that adapts cleanly even at very narrow widths.",
 
   "READABLEDICE.Enable": "[Readable Discarded Dice] Enable Feature",
   "READABLEDICE.EnableHint": "Ensures discarded and rerolled dice numbers remain crisp and readable against the grey die icons in roll tooltips (especially in Dark Mode).",
@@ -510,5 +512,14 @@
   "EASYFOLLOW.CycleWarn": "Easy-Token Follow: Circular token links are not allowed.",
   "EASYFOLLOW.PermissionWarn": "Easy-Token Follow: You do not have permission to create this link.",
   "EASYFOLLOW.NoActiveGMWarn": "Easy-Token Follow: An active GM must be online to update links for players.",
-  "EASYFOLLOW.DisabledWarn": "Easy-Token Follow is currently disabled in your PurplePhoenix FVTT Tools settings."
+  "EASYFOLLOW.DisabledWarn": "Easy-Token Follow is currently disabled in your PurplePhoenix FVTT Tools settings.",
+
+  "COMPACTCOMBAT.Enable": "[Compact Combat Tracker] Enable Feature",
+  "COMPACTCOMBAT.EnableHint": "Automatically compacts the floating Combat Tracker when popped out via right-click (keeping every button, initiative field, resource, and status effect) and lets you resize it down to ultra-narrow widths.",
+  "COMPACTCOMBAT.Density": "[Compact Combat Tracker] Row Density",
+  "COMPACTCOMBAT.DensityHint": "Controls how compact each row is in the floating Combat Tracker.",
+  "COMPACTCOMBAT.DensityCompact": "Compact (Default)",
+  "COMPACTCOMBAT.DensityUltra": "Ultra-Compact (Large Battles)",
+  "COMPACTCOMBAT.RememberPosition": "[Compact Combat Tracker] Remember Window Position & Size",
+  "COMPACTCOMBAT.RememberPositionHint": "Remembers your preferred position and resized width/height for the floating Combat Tracker per user."
 }

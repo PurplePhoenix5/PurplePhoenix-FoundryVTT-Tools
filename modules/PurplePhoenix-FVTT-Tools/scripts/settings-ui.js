@@ -157,6 +157,19 @@ const FEATURE_GROUPS = [
     enableKey: 'enableSidebarSort',
     restricted: false,
     keys: ['enableSidebarSort']
+  },
+  {
+    id: 'compact-combat',
+    icon: 'fa-solid fa-swords',
+    titleKey: 'SETTINGSUI.GroupCompactCombatTitle',
+    descKey: 'SETTINGSUI.GroupCompactCombatDesc',
+    enableKey: 'enableCompactCombat',
+    restricted: false,
+    keys: [
+      'enableCompactCombat',
+      'compactCombatDensity',
+      'compactCombatRememberPosition'
+    ]
   }
 ];
 

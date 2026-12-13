@@ -622,3 +622,341 @@ body.pp-readable-dice .dice-tooltip .dice-rolls .roll.rerolled:is(.min, .failure
   filter: sepia(0.35) hue-rotate(-60deg) saturate(0.75) opacity(var(--pp-discarded-dice-opacity, 0.7));
 }
 
+/* ==========================================================================
+   Compact Combat Tracker (#combat-popout)
+   ========================================================================== */
+
+#combat-popout.pp-combat-compact {
+  --element-spacing: 4px;
+  --element-spacing-half: 2px;
+  --sidebar-item-height: 28px;
+  --sidebar-header-height: 24px;
+  --header-height: 28px;
+  --input-height: 22px;
+  --pp-init-width: 34px;
+}
+
+#combat-popout.pp-combat-compact:not(.minimized):not(.minimizing):not(.maximizing) {
+  min-width: 156px;
+  max-width: 440px;
+  min-height: unset;
+  max-height: 85vh;
+}
+
+#combat-popout.pp-combat-compact .window-header {
+  height: var(--header-height);
+  min-height: var(--header-height);
+  padding: 0 6px;
+  gap: 4px;
+}
+
+#combat-popout.pp-combat-compact .window-header .window-title {
+  font-size: var(--font-size-13, 13px);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#combat-popout.pp-combat-compact .window-header .header-control {
+  --button-size: 22px;
+  font-size: var(--font-size-12, 12px);
+}
+
+#combat-popout.pp-combat-compact .window-content {
+  position: relative;
+  gap: 2px;
+  min-height: 0;
+}
+
+/* Compact Header */
+#combat-popout.pp-combat-compact .combat-tracker-header {
+  padding: 4px 6px 2px;
+  gap: 3px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header .encounters,
+#combat-popout.pp-combat-compact .combat-tracker-header .encounter-controls {
+  gap: 3px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header button.inline-control,
+#combat-popout.pp-combat-compact .combat-tracker-header button.icon {
+  --button-size: 22px;
+  font-size: var(--font-size-12, 12px);
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header button.combat-control-lg {
+  height: 24px;
+  min-height: 24px;
+  font-size: var(--font-size-12, 12px);
+  padding: 0 8px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header button.combat-control-lg span {
+  line-height: 22px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header .encounter-name {
+  font-size: var(--font-size-12, 12px);
+  line-height: 1.2;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header .encounter-controls .spacer {
+  flex: 0 0 20px;
+  width: 20px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker-header .encounter-controls .encounter-title {
+  font-size: var(--font-size-13, 13px);
+}
+
+/* Compact Combatant Rows */
+#combat-popout.pp-combat-compact .combat-tracker {
+  padding: 2px 4px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .combatant {
+  padding: 3px 5px;
+  gap: 5px;
+  min-height: 32px;
+  font-size: var(--font-size-13, 13px);
+  border-radius: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .combatant:last-child {
+  border-bottom: none;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .combatant.active {
+  border-left: 3px solid var(--color-warm-1, #ee9b3a);
+  padding-left: 4px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-image {
+  flex: 0 0 var(--sidebar-item-height);
+  width: var(--sidebar-item-height);
+  height: var(--sidebar-item-height);
+  border-radius: 4px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-name {
+  min-width: 0;
+  gap: 1px;
+  justify-content: center;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-name .name {
+  font-size: var(--font-size-12, 12px);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .combatant-controls {
+  gap: 2px;
+  min-height: 14px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .combatant-controls .inline-control {
+  --button-size: 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-effects {
+  height: 13px;
+  gap: 2px;
+  align-items: center;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-effect {
+  --button-size: 13px;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-resource {
+  flex: 0 0 auto;
+  min-width: 22px;
+  padding: 0 2px;
+  font-size: var(--font-size-12, 12px);
+  font-weight: 600;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-initiative {
+  flex: 0 0 var(--pp-init-width, 34px);
+  min-width: var(--pp-init-width, 34px);
+  font-size: var(--font-size-12, 12px);
+  font-weight: 700;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-initiative > span {
+  white-space: nowrap;
+  padding: 0 3px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-initiative input.initiative-input {
+  width: 100%;
+  height: var(--input-height);
+  min-height: var(--input-height);
+  font-size: var(--font-size-12, 12px);
+  font-weight: 700;
+  padding: 0 2px;
+}
+
+#combat-popout.pp-combat-compact .combat-tracker .token-initiative button.roll {
+  width: 22px;
+  height: 22px;
+}
+
+/* Hide rolled initiative numbers cleanly when window is too narrow to fit them completely */
+#combat-popout.pp-combat-compact.pp-combat-hide-init .combat-tracker .token-initiative:not(:has(button.roll)) {
+  display: none;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-hide-init .combat-tracker .token-initiative:has(button.roll) {
+  flex: 0 0 24px;
+  min-width: 24px;
+}
+
+/* Compact Footer */
+#combat-popout.pp-combat-compact .combat-controls {
+  padding: 3px 6px 5px;
+  gap: 4px;
+}
+
+#combat-popout.pp-combat-compact .combat-controls button.inline-control {
+  --button-size: 24px;
+  font-size: var(--font-size-12, 12px);
+}
+
+#combat-popout.pp-combat-compact .combat-controls button.combat-control-lg {
+  height: 26px;
+  min-height: 26px;
+  font-size: var(--font-size-12, 12px);
+  padding: 0 8px;
+}
+
+#combat-popout.pp-combat-compact .combat-controls button.combat-control-lg span {
+  line-height: 24px;
+}
+
+/* Narrow Mode (< 235px): collapse End Combat / End Turn text to crisp icon-only */
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-tracker-header {
+  padding: 3px 5px 2px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-tracker-header .encounter-controls .spacer {
+  display: none;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-tracker-header .encounter-controls .encounter-title {
+  font-size: var(--font-size-12, 12px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-tracker {
+  padding: 2px 3px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-tracker .combatant {
+  padding: 2px 4px;
+  gap: 4px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls {
+  justify-content: space-between;
+  padding: 3px 5px 5px;
+  gap: 3px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="endCombat"],
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="nextTurn"] {
+  flex: 0 0 26px;
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="endCombat"] > span,
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="nextTurn"] > span {
+  display: none;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="endCombat"] > i,
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="nextTurn"] > i {
+  margin: 0;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="startCombat"] {
+  min-width: 0;
+  padding: 0 6px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-narrow .combat-controls button.combat-control-lg[data-action="startCombat"] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ultra-Compact Density */
+#combat-popout.pp-combat-compact.pp-combat-ultra {
+  --sidebar-item-height: 22px;
+  --input-height: 20px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .combatant {
+  padding: 1px 4px;
+  min-height: 26px;
+  gap: 4px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .token-name .name {
+  font-size: 11.5px;
+  line-height: 1.1;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .combatant-controls {
+  min-height: 12px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .combatant-controls .inline-control {
+  --button-size: 14px;
+  width: 14px;
+  height: 14px;
+  min-height: 14px;
+  font-size: 10px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .token-effects {
+  height: 11px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .token-effect {
+  --button-size: 11px;
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+}
+
+#combat-popout.pp-combat-compact.pp-combat-ultra .combat-tracker .token-initiative button.roll {
+  width: 19px;
+  height: 19px;
+}
+
+/* Light Theme Refinement */
+#combat-popout.themed.theme-light.pp-combat-compact .combat-tracker .combatant {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+

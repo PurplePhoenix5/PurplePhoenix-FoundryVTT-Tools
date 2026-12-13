@@ -229,6 +229,8 @@
   "SETTINGSUI.GroupEasyFollowDesc": "Verlinkt Tokens für Familiars, Summons und Reittiere direkt über die linke Token-Leiste (Folgen, Aufsitzen, Feste Formation) inkl. Klein-vor-Groß-Sortierung, Kampf-Automatik und GM-Übersichtsfenster.",
   "SETTINGSUI.GroupSidebarSortTitle": "Sidebar Sort",
   "SETTINGSUI.GroupSidebarSortDesc": "Sortiere und blende Einträge der linken Werkzeugleiste (Scene Controls) pro Benutzer ein oder aus – inklusive Modul-Reitern wie PurplePhoenix Prefabs.",
+  "SETTINGSUI.GroupCompactCombatTitle": "Compact Combat Tracker",
+  "SETTINGSUI.GroupCompactCombatDesc": "Macht den per Rechtsklick ausgelösten schwebenden Combat Tracker automatisch kompakt und frei skalierbar (alle Buttons, Felder und Effekte bleiben erhalten) – ideal für lange Kampflisten.",
 
   "READABLEDICE.Enable": "[Readable Discarded Dice] Feature aktivieren",
   "READABLEDICE.EnableHint": "Stellt sicher, dass die Ziffern verworfener Würfel (z. B. bei Vorteil/Nachteil) im Würfel-Tooltip auf dem grauen Würfelsymbol klar lesbar bleiben (besonders im Dark Mode).",
@@ -510,5 +512,14 @@
   "EASYFOLLOW.CycleWarn": "Easy-Token Follow: Zirkuläre Token-Verlinkungen sind nicht möglich.",
   "EASYFOLLOW.PermissionWarn": "Easy-Token Follow: Keine Berechtigung für diese Verlinkung.",
   "EASYFOLLOW.NoActiveGMWarn": "Easy-Token Follow: Für Spieler-Verlinkungen muss eine Spielleitung (GM) online sein.",
-  "EASYFOLLOW.DisabledWarn": "Easy-Token Follow ist in den Einstellungen von PurplePhoenix FVTT Tools deaktiviert."
+  "EASYFOLLOW.DisabledWarn": "Easy-Token Follow ist in den Einstellungen von PurplePhoenix FVTT Tools deaktiviert.",
+
+  "COMPACTCOMBAT.Enable": "[Compact Combat Tracker] Feature aktivieren",
+  "COMPACTCOMBAT.EnableHint": "Macht das per Rechtsklick herausgelöste Combat-Tracker-Fenster automatisch kompakter (alle Buttons, Initiative-Felder, Ressourcen und Effekte bleiben erhalten) und erlaubt sehr schmale Fensterbreiten.",
+  "COMPACTCOMBAT.Density": "[Compact Combat Tracker] Listen-Dichte",
+  "COMPACTCOMBAT.DensityHint": "Bestimmt, wie kompakt die einzelnen Einträge im schwebenden Combat Tracker dargestellt werden.",
+  "COMPACTCOMBAT.DensityCompact": "Kompakt (Standard)",
+  "COMPACTCOMBAT.DensityUltra": "Ultra-Kompakt (große Kämpfe)",
+  "COMPACTCOMBAT.RememberPosition": "[Compact Combat Tracker] Fensterposition & -größe merken",
+  "COMPACTCOMBAT.RememberPositionHint": "Merkt sich deine bevorzugte Position und Größe des schwebenden Combat Trackers pro Benutzer."
 }

@@ -79,6 +79,12 @@ Accessible directly via a link button in the left **Token Controls** toolbar for
 ### 13. Sidebar Sort
 Per-user (`scope: "client"`) drag-and-drop manager inside the PurplePhoenix Settings Center to reorder and show/hide any left-sidebar **Scene Controls** tab — including Foundry core layers and third-party modules like **PurplePhoenix Prefabs** (`pp-prefabs`).
 
+### 14. Compact Combat Tracker
+Automatically makes the right-click popped-out floating **Combat Tracker** (`#combat-popout`) sleek and space-saving so long initiative lists can stay permanently on screen without removing a single native control:
+- **Compact & Ultra-Compact Density**: Cuts combatant row height roughly in half while keeping portraits, names, hidden/defeated/ping/pan buttons, status effects, tracked resources, initiative fields/roll buttons, and encounter/turn controls fully accessible.
+- **Freely Resizable Down to Ultra-Narrow (`156 px`)**: Automatically collapses *End Combat* / *End Turn* to crisp icon-only buttons with tooltips below `235 px` and cleanly hides rolled initiative numbers whenever the window becomes too narrow to display them without clipping.
+- **Stable Position & Size Memory (`scope: "client"`)**: Remembers each user's window position/size and prevents Foundry from shrinking or jumping the floating tracker when advancing turns.
+
 ---
 
 ## Compendium: PurplePhoenix Macros
